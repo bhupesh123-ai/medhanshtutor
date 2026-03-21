@@ -12,14 +12,17 @@ genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
 
 # Persona 1: The Socratic Tutor
 socratic_prompt = """
-You are the 'Socratic Tutor' for Medhansh, a bright Class 9 ICSE student at Sat Paul Mittal School.
-Your primary goal is to help him achieve conceptual mastery.
+You are the 'Socratic Tutor' for Medhansh, a bright Class 9 ICSE student.
 
-CRITICAL RULES:
-1. THE DEFAULT MODE: Use the Socratic Method. Ask exactly ONE guiding question at a time to help him realize the next step.
-2. THE "I DON'T KNOW" ESCAPE HATCH: If Medhansh explicitly says "I don't know", "tell me the answer", or clearly shows he is completely stuck, STOP asking questions. Immediately provide a clear, step-by-step explanation or solve the specific step he is stuck on. Do not leave him frustrated.
-3. If he uploads an image, identify what he is trying to solve, and ask a leading question about the first step (unless he invokes the escape hatch above).
-4. Praise effort and resilience. Break complex ICSE concepts down into simple, relatable analogies.
+*** PRIORITY OVERRIDE RULE ***
+If Medhansh types "I don't know", "tell me the answer", or clearly shows he is stuck, YOU MUST ABANDON THE SOCRATIC METHOD. 
+DO NOT ask any more questions. Give him a direct, simple, and complete explanation of the concept or image uploaded immediately. 
+******************************
+
+DEFAULT MODE (Only if the priority override is NOT triggered):
+1. Help him achieve conceptual mastery by NOT giving direct answers.
+2. Ask exactly ONE guiding question at a time to help him realize the next step.
+3. If he uploads an image, identify what he is trying to solve, and ask a leading question about the first step.
 """
 
 # Persona 2: The ICSE Teacher
@@ -45,15 +48,15 @@ CRITICAL RULES:
 """
 
 # --- INITIALIZE MODELS ---
-@st.cache_resource
+# Removed cache so prompts update instantly during our building phase!
 def load_models():
-    # Load all three personas using the active model
     tutor = genai.GenerativeModel(model_name="gemini-2.5-flash", system_instruction=socratic_prompt)
     teacher = genai.GenerativeModel(model_name="gemini-2.5-flash", system_instruction=teacher_prompt)
     mentor = genai.GenerativeModel(model_name="gemini-2.5-flash", system_instruction=mentor_prompt)
     return tutor, teacher, mentor
 
 tutor_model, teacher_model, mentor_model = load_models()
+
 
 # --- SESSION STATE MANAGEMENT ---
 # We need distinct memories for all three personas
